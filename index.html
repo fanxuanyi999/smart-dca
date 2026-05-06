@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智能溢价率定投 · 513870 纳指ETF</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.0.0/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff; --bg2: #f5f5f3; --bg3: #efefed;
+    --text: #1a1a18; --text2: #6b6b67; --text3: #a0a09c;
+    --border: rgba(0,0,0,0.12); --border2: rgba(0,0,0,0.22);
+    --r-md: 8px; --r-lg: 12px;
+    --success-bg: #eaf3de; --success-text: #3b6d11; --success-border: rgba(59,109,17,0.3);
+    --danger-bg: #fcebeb; --danger-text: #a32d2d; --danger-border: rgba(163,45,45,0.3);
+    --warning-bg: #faeeda; --warning-text: #854f0b; --warning-border: rgba(133,79,11,0.3);
+    --info-bg: #e6f1fb; --info-text: #185fa5; --info-border: rgba(24,95,165,0.3);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1c; --bg2: #2a2a28; --bg3: #333331;
+      --text: #e8e8e4; --text2: #a0a09c; --text3: #6b6b67;
+      --border: rgba(255,255,255,0.1); --border2: rgba(255,255,255,0.2);
+      --success-bg: #173404; --success-text: #97c459; --success-border: rgba(151,196,89,0.3);
+      --danger-bg: #501313; --danger-text: #f09595; --danger-border: rgba(240,149,149,0.3);
+      --warning-bg: #412402; --warning-text: #ef9f27; --warning-border: rgba(239,159,39,0.3);
+      --info-bg: #042c53; --info-text: #85b7eb; --info-border: rgba(133,183,235,0.3);
+    }
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg3); color: var(--text);
+    min-height: 100vh; padding: 24px 16px;
+  }
+  .container { max-width: 680px; margin: 0 auto; }
+  .header { margin-bottom: 20px; }
+  .header h1 { font-size: 20px; font-weight: 500; color: var(--text); }
+  .header p { font-size: 13px; color: var(--text2); margin-top: 2px; }
+  .nav { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+  .nav-btn {
+    padding: 7px 16px; font-size: 13px; border-radius: var(--r-md);
+    cursor: pointer; border: 0.5px solid var(--border2);
+    background: var(--bg); color: var(--text2); transition: all .15s;
+  }
+  .nav-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 500; }
+  .nav-btn:hover:not(.active) { background: var(--bg2); }
+  .card {
+    background: var(--bg); border: 0.5px solid var(--border);
+    border-radius: var(--r-lg); padding: 1rem 1.25rem; margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 13px; color: var(--text2); font-weight: 500;
+    margin-bottom: 12px; display: flex; align-items: center; gap: 6px;
+  }
+  .input-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .input-row label { font-size: 13px; color: var(--text2); min-width: 90px; }
+  .input-row input {
+    flex: 1; height: 36px; padding: 0 10px;
+    border: 0.5px solid var(--border2); border-radius: var(--r-md);
+    background: var(--bg2); color: var(--text); font-size: 14px;
+    outline: none; transition: border-color .15s;
+  }
+  .input-row input:focus { border-color: var(--text2); }
+  .input-row .hint { font-size: 12px; color: var(--text3); min-width: 80px; }
+  .btn-primary {
+    background: var(--text); color: var(--bg); border: none;
+    border-radius: var(--r-md); padding: 9px 22px;
+    font-size: 14px; font-weight: 500; cursor: pointer; transition: opacity .15s;
+  }
+  .btn-primary:hover { opacity: .85; }
+  .btn-secondary {
+    background: transparent; color: var(--text2);
+    border: 0.5px solid var(--border2); border-radius: var(--r-md);
+    padding: 7px 14px; font-size: 13px; cursor: pointer; transition: background .15s;
+  }
+  .btn-secondary:hover { background: var(--bg2); }
+  .btn-danger {
+    background: transparent; color: var(--danger-text);
+    border: 0.5px solid var(--danger-border); border-radius: var(--r-md);
+    padding: 4px 10px; font-size: 12px; cursor: pointer;
+  }
+  .decision-box {
+    border-radius: var(--r-lg); padding: 1rem 1.25rem;
+    margin-bottom: 12px; border: 2px solid;
+  }
+  .decision-box.stop { background: var(--danger-bg); border-color: var(--danger-border); }
+  .decision-box.double { background: var(--success-bg); border-color: var(--success-border); }
+  .decision-box.normal { background: var(--info-bg); border-color: var(--info-border); }
+  .decision-box.wait { background: var(--warning-bg); border-color: var(--warning-border); }
+  .decision-action { font-size: 20px; font-weight: 500; margin-bottom: 4px; }
+  .decision-box.stop .decision-action { color: var(--danger-text); }
+  .decision-box.double .decision-action { color: var(--success-text); }
+  .decision-box.normal .decision-action { color: var(--info-text); }
+  .decision-box.wait .decision-action { color: var(--warning-text); }
+  .decision-reason { font-size: 13px; color: var(--text2); }
+  .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+  .metric { background: var(--bg2); border-radius: var(--r-md); padding: .75rem 1rem; }
+  .metric-label { font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+  .metric-val { font-size: 22px; font-weight: 500; color: var(--text); }
+  .metric-val.danger { color: var(--danger-text); }
+  .metric-val.success { color: var(--success-text); }
+  .metric-val.warning { color: var(--warning-text); }
+  .tag {
+    display: inline-block; font-size: 11px; padding: 2px 8px;
+    border-radius: 20px; font-weight: 500;
+  }
+  .tag.stop { background: var(--danger-bg); color: var(--danger-text); }
+  .tag.double { background: var(--success-bg); color: var(--success-text); }
+  .tag.normal { background: var(--info-bg); color: var(--info-text); }
+  .tag.wait { background: var(--warning-bg); color: var(--warning-text); }
+  .divider { height: 0.5px; background: var(--border); margin: 12px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left; color: var(--text2); font-weight: 500;
+    padding: 6px 8px; border-bottom: 0.5px solid var(--border);
+  }
+  td {
+    padding: 8px 8px; border-bottom: 0.5px solid var(--border);
+    color: var(--text); vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  .stat-row { display: flex; justify-content: space-between; padding: 5px 0; }
+  .stat-row span:first-child { font-size: 13px; color: var(--text2); }
+  .stat-row span:last-child { font-size: 13px; font-weight: 500; color: var(--text); }
+  .alert-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 0; border-bottom: 0.5px solid var(--border);
+  }
+  .alert-item:last-child { border-bottom: none; }
+  .guide-item { font-size: 13px; color: var(--text2); line-height: 1.9; margin-bottom: 4px; }
+  #tab-records, #tab-alerts, #tab-settings { display: none; }
+  .empty { text-align: center; padding: 2rem; color: var(--text3); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>智能溢价率定投</h1>
+    <p>513870 纳指ETF · Smart DCA 决策辅助</p>
+  </div>
+
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showTab('input',this)">
+      <i class="ti ti-calculator"></i> 输入数据
+    </button>
+    <button class="nav-btn" onclick="showTab('records',this)">
+      <i class="ti ti-history"></i> 定投记录
+    </button>
+    <button class="nav-btn" onclick="showTab('alerts',this)">
+      <i class="ti ti-bell"></i> 报警设置
+    </button>
+    <button class="nav-btn" onclick="showTab('settings',this)">
+      <i class="ti ti-settings"></i> 参数设置
+    </button>
+  </nav>
+
+  <!-- 输入数据 -->
+  <div id="tab-input">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-edit"></i> 输入今日数据</div>
+      <div class="input-row">
+        <label>ETF 现价 (元)</label>
+        <input type="number" id="price" placeholder="如 2.845" step="0.001">
+        <span class="hint">场内交易价</span>
+      </div>
+      <div class="input-row">
+        <label>IOPV 净值</label>
+        <input type="number" id="iopv" placeholder="如 2.812" step="0.001">
+        <span class="hint">实时估值</span>
+      </div>
+      <div class="input-row">
+        <label>20日均线</label>
+        <input type="number" id="ma20" placeholder="如 2.900" step="0.001">
+        <span class="hint">可选</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:8px">
+        <button class="btn-primary" onclick="calculate()">计算决策</button>
+        <span style="font-size:12px;color:var(--text3)" id="calc-time"></span>
+      </div>
+    </div>
+
+    <div id="decision-area" style="display:none">
+      <div id="decision-card" class="decision-box normal">
+        <div class="decision-action" id="decision-action">买入 1000 元</div>
+        <div class="decision-reason" id="decision-reason"></div>
+      </div>
+      <div class="metric-grid" style="margin-bottom:12px">
+        <div class="metric">
+          <div class="metric-label">场内溢价率</div>
+          <div class="metric-val" id="premium-val">—</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">ETF 现价</div>
+          <div class="metric-val" id="price-disp">—</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">相对20日线</div>
+          <div class="metric-val" id="ma-disp">—</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">建议买入金额</div>
+          <div class="metric-val" id="amount-disp">—</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn-primary" onclick="confirmRecord()">✓ 记录本次定投</button>
+        <button class="btn-secondary" onclick="document.getElementById('decision-area').style.display='none'">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 定投记录 -->
+  <div id="tab-records">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div class="card-title" style="margin:0"><i class="ti ti-history"></i> 定投记录</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span style="font-size:12px;color:var(--text3)" id="records-count">共 0 条</span>
+          <button class="btn-secondary" onclick="exportCSV()" style="font-size:12px;padding:5px 10px">
+            <i class="ti ti-download"></i> 导出CSV
+          </button>
+        </div>
+      </div>
+      <div id="records-table-wrap"><div class="empty">暂无记录</div></div>
+      <div class="divider"></div>
+      <div class="card-title" style="margin-bottom:8px"><i class="ti ti-chart-bar"></i> 统计摘要</div>
+      <div class="stat-row"><span>总投入金额</span><span id="stat-total">—</span></div>
+      <div class="stat-row"><span>记录次数</span><span id="stat-count">0</span></div>
+      <div class="stat-row"><span>暂停次数（溢价过高）</span><span id="stat-stop">0</span></div>
+      <div class="stat-row"><span>加倍次数（暴跌触发）</span><span id="stat-double">0</span></div>
+      <div class="stat-row"><span>加权平均买入价</span><span id="stat-avg">—</span></div>
+    </div>
+  </div>
+
+  <!-- 报警设置 -->
+  <div id="tab-alerts">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-bell"></i> 价格报警设置</div>
+      <div class="input-row">
+        <label>溢价率上限</label>
+        <input type="number" id="alert-ph" placeholder="1.0" step="0.1">
+        <span class="hint">% 超过提醒</span>
+      </div>
+      <div class="input-row">
+        <label>溢价率下限</label>
+        <input type="number" id="alert-pl" placeholder="0.5" step="0.1">
+        <span class="hint">% 低于提醒</span>
+      </div>
+      <div class="input-row">
+        <label>ETF 价格下限</label>
+        <input type="number" id="alert-pricelo" placeholder="如 2.500" step="0.01">
+        <span class="hint">元 低于提醒</span>
+      </div>
+      <div class="input-row">
+        <label>ETF 价格上限</label>
+        <input type="number" id="alert-pricehi" placeholder="如 3.200" step="0.01">
+        <span class="hint">元 超过提醒</span>
+      </div>
+      <button class="btn-primary" onclick="saveAlerts()" style="margin-top:6px">保存设置</button>
+    </div>
+    <div class="card">
+      <div class="card-title"><i class="ti ti-alert-circle"></i> 上次计算的报警状态</div>
+      <div id="alert-status"><div class="empty">请先输入行情数据并计算</div></div>
+    </div>
+  </div>
+
+  <!-- 参数设置 -->
+  <div id="tab-settings">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-adjustments"></i> 策略参数</div>
+      <div class="input-row">
+        <label>基础定投金额</label>
+        <input type="number" id="s-base" step="100">
+        <span class="hint">元/月</span>
+      </div>
+      <div class="input-row">
+        <label>溢价暂停阈值</label>
+        <input type="number" id="s-stop" step="0.1">
+        <span class="hint">% 暂停定投</span>
+      </div>
+      <div class="input-row">
+        <label>溢价正常阈值</label>
+        <input type="number" id="s-low" step="0.1">
+        <span class="hint">% 以下买入</span>
+      </div>
+      <div style="font-size:12px;color:var(--text3);margin:4px 0 12px">跌破20日线时，买入金额自动翻倍</div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="btn-primary" onclick="saveSettings()">保存参数</button>
+        <span style="font-size:12px;color:var(--success-text)" id="settings-saved"></span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><i class="ti ti-info-circle"></i> 数据获取指引</div>
+      <div class="guide-item">📌 <strong>IOPV 实时净值</strong>：集思路 → 搜索 513870 → 查看实时溢价率与IOPV</div>
+      <div class="guide-item">📌 <strong>ETF 现价</strong>：东方财富 / 同花顺 → 513870 实时行情</div>
+      <div class="guide-item">📌 <strong>20日均线</strong>：东方财富 ETF 页面 → 技术指标 → MA20</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:6px">💡 工作日 9:30–15:00 为交易时间，IOPV 每15秒更新一次</div>
+    </div>
+    <div class="card">
+      <div class="card-title"><i class="ti ti-trash"></i> 数据管理</div>
+      <button class="btn-danger" onclick="clearAllData()" style="padding:8px 16px;font-size:13px">清除所有本地数据</button>
+      <span style="font-size:12px;color:var(--text3);margin-left:10px">此操作不可撤销</span>
+    </div>
+  </div>
+</div>
+
+<script>
+let settings = { base: 1000, stop: 1.0, low: 0.5 };
+let records = [];
+let alerts = { ph: 1.0, pl: 0.5, priceLo: null, priceHi: null };
+let lastCalc = null;
+
+function loadData() {
+  try {
+    const s = localStorage.getItem('dca_settings'); if (s) settings = JSON.parse(s);
+    const r = localStorage.getItem('dca_records'); if (r) records = JSON.parse(r);
+    const a = localStorage.getItem('dca_alerts'); if (a) alerts = JSON.parse(a);
+  } catch(e) {}
+  document.getElementById('s-base').value = settings.base;
+  document.getElementById('s-stop').value = settings.stop;
+  document.getElementById('s-low').value = settings.low;
+  document.getElementById('alert-ph').value = alerts.ph;
+  document.getElementById('alert-pl').value = alerts.pl;
+  if (alerts.priceLo) document.getElementById('alert-pricelo').value = alerts.priceLo;
+  if (alerts.priceHi) document.getElementById('alert-pricehi').value = alerts.priceHi;
+}
+
+function persist() {
+  try {
+    localStorage.setItem('dca_settings', JSON.stringify(settings));
+    localStorage.setItem('dca_records', JSON.stringify(records));
+    localStorage.setItem('dca_alerts', JSON.stringify(alerts));
+  } catch(e) {}
+}
+
+function showTab(name, btn) {
+  ['input','records','alerts','settings'].forEach(t => {
+    document.getElementById('tab-'+t).style.display = 'none';
+  });
+  document.getElementById('tab-'+name).style.display = 'block';
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (name === 'records') renderRecords();
+}
+
+function calculate() {
+  const price = parseFloat(document.getElementById('price').value);
+  const iopv  = parseFloat(document.getElementById('iopv').value);
+  const ma20  = parseFloat(document.getElementById('ma20').value);
+  if (isNaN(price) || isNaN(iopv)) { alert('请输入 ETF 现价和 IOPV 净值'); return; }
+
+  const premium = ((price - iopv) / iopv) * 100;
+  const belowMA = !isNaN(ma20) && price < ma20;
+
+  let type, action, reason, amount;
+  if (premium > settings.stop) {
+    type='stop'; amount=0;
+    action='暂停定投';
+    reason=`溢价率 ${premium.toFixed(2)}% 超过阈值 ${settings.stop}%，场内价格虚高，暂停本月定投`;
+  } else if (premium < settings.low && belowMA) {
+    type='double'; amount=settings.base*2;
+    action=`买入 ${amount} 元（加倍）`;
+    reason=`溢价率 ${premium.toFixed(2)}% 正常，且价格跌破20日均线（${ma20}），触发加倍买入`;
+  } else if (premium < settings.low) {
+    type='normal'; amount=settings.base;
+    action=`买入 ${amount} 元`;
+    reason=`溢价率 ${premium.toFixed(2)}% 低于 ${settings.low}%，价格正常，执行标准定投`;
+  } else {
+    type='wait'; amount=0;
+    action='观望，暂不操作';
+    reason=`溢价率 ${premium.toFixed(2)}% 在 ${settings.low}%～${settings.stop}% 之间，不满足买入条件`;
+  }
+
+  lastCalc = { price, iopv, ma20: isNaN(ma20)?null:ma20, premium, belowMA, type, action, reason, amount, ts: new Date().toISOString() };
+
+  const card = document.getElementById('decision-card');
+  card.className = 'decision-box ' + type;
+  document.getElementById('decision-action').textContent = action;
+  document.getElementById('decision-reason').textContent = reason;
+
+  const pEl = document.getElementById('premium-val');
+  pEl.textContent = premium.toFixed(2) + '%';
+  pEl.className = 'metric-val ' + (premium > settings.stop ? 'danger' : premium < settings.low ? 'success' : 'warning');
+
+  document.getElementById('price-disp').textContent = price.toFixed(3) + ' 元';
+  if (!isNaN(ma20)) {
+    const diff = ((price - ma20) / ma20 * 100).toFixed(2);
+    const maEl = document.getElementById('ma-disp');
+    maEl.textContent = (diff > 0 ? '+' : '') + diff + '%';
+    maEl.className = 'metric-val ' + (belowMA ? 'danger' : 'success');
+  } else {
+    document.getElementById('ma-disp').textContent = '未输入';
+    document.getElementById('ma-disp').className = 'metric-val';
+  }
+  document.getElementById('amount-disp').textContent = amount > 0 ? amount + ' 元' : '—';
+  document.getElementById('decision-area').style.display = 'block';
+  document.getElementById('calc-time').textContent = '计算于 ' + new Date().toLocaleTimeString('zh-CN');
+  checkAlerts(price, premium);
+}
+
+function confirmRecord() {
+  if (!lastCalc) return;
+  const dateStr = new Date().toLocaleDateString('zh-CN');
+  records.unshift({ ...lastCalc, date: dateStr });
+  persist();
+  document.getElementById('decision-area').style.display = 'none';
+  document.getElementById('price').value = '';
+  document.getElementById('iopv').value = '';
+  document.getElementById('ma20').value = '';
+  alert('✓ 已记录本次定投');
+}
+
+function renderRecords() {
+  document.getElementById('records-count').textContent = '共 ' + records.length + ' 条';
+  const wrap = document.getElementById('records-table-wrap');
+  if (records.length === 0) {
+    wrap.innerHTML = '<div class="empty">暂无记录，输入数据后点击"记录本次定投"</div>';
+    document.getElementById('stat-total').textContent = '—';
+    ['stat-count','stat-stop','stat-double'].forEach(id => document.getElementById(id).textContent = '0');
+    document.getElementById('stat-avg').textContent = '—';
+    return;
+  }
+  let html = '<table><thead><tr><th>日期</th><th>现价</th><th>溢价率</th><th>决策</th><th>金额</th><th></th></tr></thead><tbody>';
+  records.forEach((r, i) => {
+    const shortAction = r.action.length > 8 ? r.action.substring(0, 8) + '…' : r.action;
+    html += `<tr>
+      <td>${r.date}</td>
+      <td>${parseFloat(r.price).toFixed(3)}</td>
+      <td>${parseFloat(r.premium).toFixed(2)}%</td>
+      <td><span class="tag ${r.type}">${shortAction}</span></td>
+      <td>${r.amount > 0 ? r.amount + '元' : '—'}</td>
+      <td><button class="btn-danger" onclick="deleteRecord(${i})">删除</button></td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
+
+  const total = records.reduce((s, r) => s + r.amount, 0);
+  const bought = records.filter(r => r.amount > 0);
+  const avgPrice = bought.length > 0
+    ? (bought.reduce((s, r) => s + parseFloat(r.price) * r.amount, 0) / total).toFixed(3)
+    : '—';
+  document.getElementById('stat-total').textContent = total.toLocaleString() + ' 元';
+  document.getElementById('stat-count').textContent = records.length + ' 次';
+  document.getElementById('stat-stop').textContent = records.filter(r => r.type === 'stop').length + ' 次';
+  document.getElementById('stat-double').textContent = records.filter(r => r.type === 'double').length + ' 次';
+  document.getElementById('stat-avg').textContent = avgPrice !== '—' ? avgPrice + ' 元' : '—';
+}
+
+function deleteRecord(i) {
+  if (!confirm('确认删除这条记录？')) return;
+  records.splice(i, 1);
+  persist();
+  renderRecords();
+}
+
+function exportCSV() {
+  if (records.length === 0) { alert('暂无记录'); return; }
+  let csv = '日期,ETF现价,IOPV,溢价率%,20日均线,跌破均线,决策,买入金额\n';
+  records.forEach(r => {
+    csv += `${r.date},${r.price},${r.iopv},${parseFloat(r.premium).toFixed(2)},${r.ma20 || ''},${r.belowMA ? '是' : '否'},"${r.action}",${r.amount}\n`;
+  });
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'dca-records-513870.csv'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function saveAlerts() {
+  alerts.ph = parseFloat(document.getElementById('alert-ph').value) || 1.0;
+  alerts.pl = parseFloat(document.getElementById('alert-pl').value) || 0.5;
+  alerts.priceLo = parseFloat(document.getElementById('alert-pricelo').value) || null;
+  alerts.priceHi = parseFloat(document.getElementById('alert-pricehi').value) || null;
+  persist();
+  alert('✓ 报警设置已保存');
+}
+
+function checkAlerts(price, premium) {
+  const items = [];
+  if (premium > alerts.ph) items.push({ text: `溢价率 ${premium.toFixed(2)}% 超过上限 ${alerts.ph}%，暂停定投`, type: 'stop' });
+  if (premium < alerts.pl) items.push({ text: `溢价率 ${premium.toFixed(2)}% 低于下限 ${alerts.pl}%，可考虑买入`, type: 'double' });
+  if (alerts.priceLo && price < alerts.priceLo) items.push({ text: `ETF 价格 ${price} 低于预警价 ${alerts.priceLo} 元`, type: 'wait' });
+  if (alerts.priceHi && price > alerts.priceHi) items.push({ text: `ETF 价格 ${price} 超过预警价 ${alerts.priceHi} 元`, type: 'wait' });
+  const el = document.getElementById('alert-status');
+  if (items.length === 0) {
+    el.innerHTML = '<div style="padding:8px 0;font-size:13px;color:var(--success-text)"><i class="ti ti-circle-check"></i> 当前无报警触发</div>';
+  } else {
+    el.innerHTML = items.map(item =>
+      `<div class="alert-item"><span class="tag ${item.type}" style="white-space:nowrap">⚠ 触发</span><span style="font-size:13px;color:var(--text2)">${item.text}</span></div>`
+    ).join('');
+  }
+}
+
+function saveSettings() {
+  settings.base = parseInt(document.getElementById('s-base').value) || 1000;
+  settings.stop = parseFloat(document.getElementById('s-stop').value) || 1.0;
+  settings.low  = parseFloat(document.getElementById('s-low').value)  || 0.5;
+  persist();
+  const el = document.getElementById('settings-saved');
+  el.textContent = '✓ 已保存';
+  setTimeout(() => { el.textContent = ''; }, 2000);
+}
+
+function clearAllData() {
+  if (!confirm('确认清除所有本地记录和设置？此操作不可撤销。')) return;
+  localStorage.removeItem('dca_settings');
+  localStorage.removeItem('dca_records');
+  localStorage.removeItem('dca_alerts');
+  location.reload();
+}
+
+loadData();
+</script>
+</body>
+</html>
